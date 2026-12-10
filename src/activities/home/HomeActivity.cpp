@@ -1,4 +1,10 @@
 #include "HomeActivity.h"
+#if CROSSINK_HOME_PET
+#include "BookwormActivity.h"
+#endif
+#if CROSSINK_CODEX_READER
+#include "activities/network/CodexReaderActivity.h"
+#endif
 
 #include <Bitmap.h>
 #include <Epub.h>
@@ -62,6 +68,12 @@ enum class HomeMenuAction {
   Bookmarks,
   FileTransfer,
   Settings,
+#if CROSSINK_HOME_PET
+  Bookworm,
+#endif
+#if CROSSINK_CODEX_READER
+  Codex,
+#endif
 };
 
 struct HomeMenuEntry {
@@ -71,7 +83,7 @@ struct HomeMenuEntry {
 };
 
 struct HomeMenuEntries {
-  static constexpr int kCapacity = 8;
+  static constexpr int kCapacity = 8 + CoverGridHomeUi::TabCount - 5;
   std::array<HomeMenuEntry, kCapacity> entries{};
   int count = 0;
 
@@ -248,6 +260,12 @@ void appendHomeMenuItems(HomeMenuEntries& items, bool hasOpdsServers, bool hasRe
     items.push({savedItemsLabel(hasBookmarks, hasClippings), BookmarkIcon, HomeMenuAction::Bookmarks});
   }
 
+#if CROSSINK_CODEX_READER
+  items.push({tr(STR_CODEX_READER), Transfer, HomeMenuAction::Codex});
+#endif
+#if CROSSINK_HOME_PET
+  items.push({tr(STR_BOOKWORM), Book, HomeMenuAction::Bookworm});
+#endif
   items.push({tr(STR_FILE_TRANSFER), Transfer, HomeMenuAction::FileTransfer});
   items.push({tr(STR_SETTINGS_TITLE), Settings, HomeMenuAction::Settings});
 }
@@ -276,6 +294,12 @@ HomeMenuEntries buildMinimalMenuItems(bool hasOpdsServers, bool hasReadingStats,
     items.push({tr(STR_READING_STATS), Chart, HomeMenuAction::ReadingStats});
   }
 
+#if CROSSINK_CODEX_READER
+  items.push({tr(STR_CODEX_READER), Transfer, HomeMenuAction::Codex});
+#endif
+#if CROSSINK_HOME_PET
+  items.push({tr(STR_BOOKWORM), Book, HomeMenuAction::Bookworm});
+#endif
   items.push({tr(STR_FILE_TRANSFER), Transfer, HomeMenuAction::FileTransfer});
   return items;
 }
@@ -529,9 +553,9 @@ static_assert(HomeActivity::kMaxCachedBooks >= LyraCarouselMetrics::values.homeR
               "kMaxCachedBooks must cover all carousel slots");
 
 int HomeActivity::getMenuItemCount() const {
-  if (coverGridUi) return static_cast<int>(recentBooks.size()) + (hasOpdsServers ? 5 : 4);
+  if (coverGridUi) return static_cast<int>(recentBooks.size()) + (CoverGridHomeUi::TabCount - !hasOpdsServers);
   const auto& metrics = UITheme::getInstance().getMetrics();
-  int count = 4;  // File Browser, Library, File transfer, Settings
+  int count = 4 + CoverGridHomeUi::TabCount - 5;
   if (!metrics.homeContinueReadingInMenu && !recentBooks.empty()) {
     count += getVisibleRecentBookCount();
   } else if (metrics.homeContinueReadingInMenu && !recentBooks.empty()) {
@@ -1402,7 +1426,7 @@ void HomeActivity::loop() {
     }
 
     const int bookCount = static_cast<int>(recentBooks.size());
-    const int tabCount = hasOpdsServers ? 5 : 4;
+    const int tabCount = CoverGridHomeUi::TabCount - !hasOpdsServers;
     const auto cycleBand = [this](const int base, const int count, const int dir) {
       if (count <= 0) return;
       const int current = selectorIndex - base;
@@ -1476,6 +1500,16 @@ void HomeActivity::loop() {
             onFileTransferOpen();
             break;
           case HomeMenuAction::ContinueReading:
+#if CROSSINK_HOME_PET
+          case HomeMenuAction::Bookworm:
+            onBookwormOpen();
+            break;
+#endif
+#if CROSSINK_CODEX_READER
+          case HomeMenuAction::Codex:
+            onCodexOpen();
+            break;
+#endif
           case HomeMenuAction::Settings:
             break;
         }
@@ -1720,6 +1754,16 @@ void HomeActivity::loop() {
       case HomeMenuAction::FileTransfer:
         onFileTransferOpen();
         break;
+#if CROSSINK_HOME_PET
+      case HomeMenuAction::Bookworm:
+        onBookwormOpen();
+        break;
+#endif
+#if CROSSINK_CODEX_READER
+      case HomeMenuAction::Codex:
+        onCodexOpen();
+        break;
+#endif
       case HomeMenuAction::Settings:
         onSettingsOpen();
         break;
@@ -1980,6 +2024,18 @@ void HomeActivity::activateCoverGridSelection() {
     return;
   }
   const int tab = selectorIndex - static_cast<int>(recentBooks.size());
+#if CROSSINK_HOME_PET
+  if (tab == CoverGridHomeUi::TabCount - !hasOpdsServers - 1) {
+    onBookwormOpen();
+    return;
+  }
+#endif
+#if CROSSINK_CODEX_READER
+  if (tab == CoverGridHomeUi::TabCount - !hasOpdsServers - 1 - CROSSINK_HOME_PET) {
+    onCodexOpen();
+    return;
+  }
+#endif
   switch (tab) {
     case 0:
       onFileBrowserOpen();
@@ -2326,6 +2382,34 @@ void HomeActivity::onContinueReading() {
 }
 
 void HomeActivity::onLibraryOpen() { activityManager.goToLibrary(); }
+
+#if CROSSINK_CODEX_READER
+void HomeActivity::onCodexOpen() {
+  auto reader = makeUniqueNoThrow<CodexReaderActivity>(renderer, mappedInput);
+  if (!reader) {
+    LOG_ERR("HOME", "Cannot allocate Codex reader");
+    return;
+  }
+  activityManager.replaceActivity(std::move(reader));
+}
+#endif
+
+#if CROSSINK_HOME_PET
+void HomeActivity::onBookwormOpen() {
+  std::string bookPath = APP_STATE.openEpubPath;
+  if (bookPath.empty()) {
+    const auto& recent = RECENT_BOOKS.getBooks();
+    if (!recent.empty()) bookPath = recent.front().path;
+  }
+  if (!FsHelpers::hasEpubExtension(bookPath)) bookPath.clear();
+  auto bookworm = makeUniqueNoThrow<BookwormActivity>(renderer, mappedInput, std::move(bookPath));
+  if (!bookworm) {
+    LOG_ERR("HOME", "Cannot allocate Bookworm screen");
+    return;
+  }
+  activityManager.replaceActivity(std::move(bookworm));
+}
+#endif
 
 void HomeActivity::onSettingsOpen() { activityManager.goToSettings(); }
 

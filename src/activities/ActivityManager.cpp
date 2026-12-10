@@ -781,6 +781,12 @@ bool ActivityManager::handleGlobalHomeGesture() {
   return handleHomeButtonBackOrHome();
 }
 
+#if CROSSINK_CODEX_READER
+bool ActivityManager::handleHomeKeyTap() {
+  return currentActivity && pendingAction == PendingAction::None && currentActivity->handleHomeKeyTap();
+}
+#endif
+
 bool ActivityManager::handleHomeButtonBackOrHome() {
   if (!currentActivity || pendingAction != PendingAction::None || currentActivity->isHomeActivity()) {
     return false;
@@ -1346,6 +1352,8 @@ RequestUpdateResult ActivityManager::requestUpdateAndWait() {
 // RenderLock
 
 RenderLock::RenderLock(const Mode mode) {
+  if (mode == Mode::UnlessOwned &&
+      xSemaphoreGetMutexHolder(activityManager.renderingMutex) == xTaskGetCurrentTaskHandle()) return;
   isLocked = xSemaphoreTake(activityManager.renderingMutex, mode == Mode::Try ? 0 : portMAX_DELAY) == pdTRUE;
   assert(mode == Mode::Try || isLocked);
 }

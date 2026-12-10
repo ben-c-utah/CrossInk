@@ -96,6 +96,9 @@ class Activity {
   virtual bool allowGlobalHomeSwipeGesture() const { return true; }
   // Let overlays consume the global Home gesture as a dismiss action.
   virtual bool handleHomeGesture() { return false; }
+#if CROSSINK_CODEX_READER
+  virtual bool handleHomeKeyTap() { return false; }
+#endif
   virtual bool canSnapshotForSleepOverlay() const { return false; }
   // Activity-specific swipe actions (chapter and font commands). Global
   // frontlight commands are handled by ActivityManager before this callback.

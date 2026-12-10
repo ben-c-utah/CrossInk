@@ -2329,6 +2329,9 @@ void EpubReaderActivity::onEnter() {
   // instead would leave reader mode and the bookmark/clipping stores unbalanced.
   captureGlobalReaderSettings();
   epub->setupCacheDir();
+#if CROSSINK_HOME_PET && !defined(SIMULATOR)
+  bookwormReadJournal.open(epub->getPath().c_str());
+#endif
   {
     GfxRenderer::FrameBufferLoan loan(renderer);
     epub->ensureOptimizerImageIndex();
@@ -2497,6 +2500,9 @@ void EpubReaderActivity::onExit() {
   if (!saveReadingProgress()) {
     LOG_ERR("ERS", "Failed to flush debounced reader progress on exit");
   }
+#if CROSSINK_HOME_PET && !defined(SIMULATOR)
+  bookwormReadJournal.close();
+#endif
 
   // Reset orientation back to portrait for the rest of the UI
   renderer.setOrientation(GfxRenderer::Orientation::Portrait);
@@ -5930,6 +5936,13 @@ void EpubReaderActivity::pageTurn(bool isForwardTurn, const char* source) {
   if (isForwardTurn) {
     uint32_t forwardReadSeconds = 0;
     const bool shouldRecordForwardRead = forwardPageReadElapsed(forwardReadSeconds, source);
+#if CROSSINK_HOME_PET && !defined(SIMULATOR)
+    // Bookworm records the displayed page on a manual forward turn. Dwell time only gates reading statistics.
+    if (section && source && strcmp(source, "auto") != 0) {
+      RenderLock lock(*this, RenderLock::Mode::UnlessOwned);
+      bookwormReadJournal.advance(currentSpineIndex, section->currentPage);
+    }
+#endif
     recordCurrentPageReadingTime(source);
     const bool exitingChapter =
         section && !section->isBuilding() && section->pageCount > 0 && section->currentPage >= section->pageCount - 1;
@@ -6731,9 +6744,16 @@ void EpubReaderActivity::render(RenderLock&& lock) {
       currentPageFootnotes = std::move(p->footnotes);
     }
 
+#if CROSSINK_HOME_PET && !defined(SIMULATOR)
+    bookwormReadJournal.discardPage();
+    if (!activeFootnotePreview) bookwormReadJournal.capture(*p, *section, currentSpineIndex, section->currentPage);
+#endif
     const int renderFontId = activeSectionFontId != 0 ? activeSectionFontId : SETTINGS.getReaderFontId();
     if (!renderContents(std::move(p), renderFontId, layout.marginTop, layout.marginRight, layout.marginBottom,
                         layout.marginLeft, /*updatePanel=*/true)) {
+#if CROSSINK_HOME_PET && !defined(SIMULATOR)
+      bookwormReadJournal.discardPage();
+#endif
       currentPageFootnotes.clear();
 #if CROSSINK_APP_CAP_TOUCH
       currentPageFootnoteTouchTargets.fill({});
@@ -7120,6 +7140,10 @@ bool EpubReaderActivity::saveProgress(int spineIndex, int currentPage, int pageC
 }
 
 bool EpubReaderActivity::saveReadingProgress() {
+#if CROSSINK_HOME_PET && !defined(SIMULATOR)
+  if (section && section->isBuilding()) section->releaseBuildFile();
+  bookwormReadJournal.flush();
+#endif
   const bool preview = activeFootnotePreview || !pendingFootnotePreviewAnchor.empty();
   const auto progress = EpubLinkReturnState::readingProgress(
       savedPositions, footnoteDepth, preview, progressSaveDebouncer, lastSavedSpineIndex, lastSavedPageCount);

@@ -180,6 +180,9 @@ class ActivityManager {
   bool isReaderActivity() const;
   bool openReaderSettingsForTouchscreenEscapeHatch();
   bool handleHomeButtonBackOrHome();
+#if CROSSINK_CODEX_READER
+  bool handleHomeKeyTap();
+#endif
   bool openReaderMenuFromShortcut();
   bool handleShortcutAction(uint8_t action);
   bool hasActivityNamed(const char* activityName) const;

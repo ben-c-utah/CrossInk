@@ -116,6 +116,7 @@ bool CrossPointState::loadFromFile() {
 
 void CrossPointState::toJson(JsonDocument& doc) const {
   doc["openEpubPath"] = openEpubPath;
+  doc["bookwormArtworkPath"] = bookwormArtworkPath;
   doc["favoriteSleepImagePath"] = favoriteSleepImagePath;
   doc["preferredSleepFolderPath"] = preferredSleepFolderPath;
   JsonArray recentArr = doc["recentSleepImages"].to<JsonArray>();
@@ -151,6 +152,10 @@ void CrossPointState::toJson(JsonDocument& doc) const {
 bool CrossPointState::fromJson(JsonVariantConst doc) {
   openEpubPath = doc["openEpubPath"] | "";
   favoriteSleepImagePath = doc["favoriteSleepImagePath"] | "";
+  bookwormArtworkPath = doc["bookwormArtworkPath"] | "";
+  if (bookwormArtworkPath.empty() && favoriteSleepImagePath.starts_with("/.bookworm/")) {
+    bookwormArtworkPath = favoriteSleepImagePath;
+  }
   preferredSleepFolderPath = doc["preferredSleepFolderPath"] | "";
   std::fill_n(recentSleepImages, SLEEP_RECENT_COUNT, static_cast<uint16_t>(0));
   JsonArrayConst recentArr = doc["recentSleepImages"];

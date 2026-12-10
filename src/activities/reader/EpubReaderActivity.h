@@ -13,6 +13,7 @@
 #include <string>
 
 #include "BookReadingStats.h"
+#include "BookwormReadJournal.h"
 #include "BookmarkStore.h"
 #include "EndOfBookOptions.h"
 #include "EpubLinkReturnState.h"
@@ -37,6 +38,10 @@ struct ToastRect {
 };
 
 class EpubReaderActivity final : public Activity {
+#if CROSSINK_HOME_PET && !defined(SIMULATOR)
+  BookwormReadJournal bookwormReadJournal;
+#endif
+
  public:
   bool usesFullScreenReaderVerticalSwipes() const override { return true; }
 

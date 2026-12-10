@@ -1,5 +1,7 @@
 #pragma once
 
+#include <AppCapabilities.h>
+
 #include <array>
 #include <string>
 #include <vector>
@@ -13,6 +15,11 @@
 
 class CoverGridHomeUi final : public UiAppHost<16, 1> {
  public:
+#if CROSSINK_CODEX_READER
+  static constexpr int TabCount = 6 + CROSSINK_HOME_PET;
+#else
+  static constexpr int TabCount = 5 + CROSSINK_HOME_PET;
+#endif
   using UiScreen = UiAppHost<16, 1>::Screen;
   static constexpr int THUMB_HEIGHT = 400;
   static constexpr int GRID_COLUMNS = 3;
@@ -61,5 +68,5 @@ class CoverGridHomeUi final : public UiAppHost<16, 1> {
   freeink::ui::CoverGridProps grid;
   freeink::ui::Rect gridBounds{};
   freeink::ui::TabBarProps tabs;
-  std::array<freeink::ui::TabItem, 5> tabItems;
+  std::array<freeink::ui::TabItem, TabCount> tabItems;
 };

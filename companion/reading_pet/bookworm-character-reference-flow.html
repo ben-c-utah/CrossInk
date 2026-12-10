@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Bookworm character references</title>
+  <style>
+    :root {
+      font: 16px/1.5 "Segoe UI", system-ui, sans-serif;
+      color: #f0f4fa;
+      background: #101926;
+      --muted: #c4d0e0;
+      --panel: #172437;
+      --border: #38506f;
+      --focus: #a7c5ff;
+    }
+
+    body { margin: 0; }
+    main { max-width: 1480px; margin-inline: auto; padding: 24px; }
+    header { border-bottom: 1px solid var(--border); padding: 0 0 16px; }
+    h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.15; margin: 0 0 8px; }
+    header p, .editor p { color: var(--muted); margin: 0; }
+    .editor { margin-block: 16px; }
+    summary { cursor: pointer; width: fit-content; font-weight: 650; }
+    form { margin-top: 12px; padding: 16px; background: var(--panel); border-radius: 12px; }
+    label { display: block; margin-top: 10px; font-weight: 650; }
+    textarea {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      min-height: 18rem;
+      resize: vertical;
+      margin: 6px 0 12px;
+      padding: 12px;
+      font: 0.9rem/1.5 ui-monospace, monospace;
+      color: inherit;
+      background: #101926;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button {
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+      padding: 6px 14px;
+      color: inherit;
+      background: #223b5b;
+      border: 1px solid #5277ae;
+      border-radius: 7px;
+    }
+
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+    output { color: #75dfc2; }
+    output[data-error] { color: #ffc0a6; }
+    .diagram { overflow-x: auto; }
+    svg { display: block; width: 100%; min-width: 1000px; height: auto; }
+    svg text { fill: #f0f4fa; }
+    .heading { font-size: 21px; font-weight: 650; }
+    .body { font-size: 17px; fill: var(--muted); }
+    .decision .body { font-size: 15px; }
+    .box { fill: var(--panel); stroke: var(--border); stroke-width: 1.5; }
+    .reuse .box { fill: #132b2d; stroke: #408579; }
+    .create .box { fill: #192941; stroke: #5277ae; }
+    .hold .box { fill: #30252d; stroke: #955f56; }
+    .result .box { fill: #232641; stroke: #858dd1; }
+    .decision .box { fill: #1d2b40; stroke: #8095b2; stroke-width: 1.8; }
+    .decision.create .box { fill: #1a2b46; stroke: #7595d2; }
+    .edge { fill: none; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+    .branch { font-size: 15px; font-weight: 700; }
+    @media (max-width: 650px) { main { padding: 16px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1 id="page-title">Bookworm character references</h1>
+      <p id="description"></p>
+    </header>
+    <details class="editor" id="editor">
+      <summary>Edit workflow</summary>
+      <form id="workflow-form">
+        <p>Edit node text, positions or connections. Apply changes to preview them, then download the updated HTML to keep the edits.</p>
+        <label for="workflow-text">Workflow JSON</label>
+        <textarea id="workflow-text" spellcheck="false"></textarea>
+        <div class="actions">
+          <button type="submit">Apply changes</button>
+          <button id="download" type="button">Download updated HTML</button>
+          <output id="status" role="status" aria-live="polite"></output>
+        </div>
+      </form>
+    </details>
+    <div class="diagram" role="region" aria-label="Scrollable flowchart" tabindex="0">
+      <svg id="flowchart" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="diagram-title diagram-description"></svg>
+    </div>
+    <noscript>Enable JavaScript to view and edit this diagram.</noscript>
+  </main>
+
+  <script id="workflow-data" type="application/json">
+{
+  "title": "Bookworm character references",
+  "description": "Artwork workflow. Capture-only stops before reference preparation.",
+  "canvas": [1880, 1270],
+  "nodes": [
+    {
+      "id": "cast", "at": [492, 4], "size": [496, 81],
+      "title": "Start with the visible cast",
+      "body": ["Check each individual in the selected scene at its cutoff.", "Exclude groups, places and people only mentioned."]
+    },
+    {
+      "id": "exists", "at": [506, 108], "size": [468, 108], "shape": "decision",
+      "title": "Matching reference exists?",
+      "body": ["Same book, character and look"]
+    },
+    {
+      "id": "reuse", "at": [72, 248], "size": [464, 130], "tone": "reuse",
+      "title": "Load the exact reference already used",
+      "body": ["Resolve the character’s aliases and load the saved",
+               "sheet and revision. Preserve the established face,",
+               "proportions and visual details for this scene."]
+    },
+    {
+      "id": "research", "at": [660, 248], "size": [500, 100], "tone": "create",
+      "title": "Gather evidence for missing sheets",
+      "body": ["Use saved pages and cited cast notes.",
+               "Align and scan the EPUB through the scene cutoff."]
+    },
+    {
+      "id": "evidence", "at": [674, 377], "size": [472, 85], "shape": "decision", "tone": "create",
+      "title": "Enough book evidence?",
+      "body": ["Through the reader’s current scene"]
+    },
+    {
+      "id": "brief", "at": [660, 491], "size": [500, 92], "tone": "create",
+      "title": "Build the reference brief",
+      "body": ["Check cited appearance separately from the questionnaire.",
+               "Mark unknowns and filter design notes before drawing."]
+    },
+    {
+      "id": "generate", "at": [660, 609], "size": [500, 89], "tone": "create",
+      "title": "Generate the reference set",
+      "body": ["Draw turnaround views and a face study using Bookworm",
+               "ink and the Harry and Hermione human-style guides."]
+    },
+    {
+      "id": "review", "at": [674, 726], "size": [472, 84], "shape": "decision", "tone": "create",
+      "title": "Pass automatic review?",
+      "body": ["Book likeness, style and e-ink clarity"]
+    },
+    {
+      "id": "revise", "at": [1188, 727], "size": [197, 105], "tone": "hold",
+      "title": "Revise and retry",
+      "body": ["Retry within the limit.", "Then try another."]
+    },
+    {
+      "id": "alternate", "at": [1400, 760], "size": [420, 96], "shape": "decision",
+      "title": "Another ranked scene?",
+      "body": ["Check the next scene’s complete cast"]
+    },
+    {
+      "id": "hold", "at": [1400, 888], "size": [420, 112], "tone": "hold",
+      "title": "Hold after alternatives are exhausted",
+      "body": ["Record the unresolved character and reason.",
+               "Recheck an evidence hold when relevant local",
+               "evidence changes."]
+    },
+    {
+      "id": "save", "at": [660, 838], "size": [500, 92], "tone": "create",
+      "title": "Save for automatic reuse",
+      "body": ["Store the sheet and evidence under book, character",
+               "and visual state. No routine owner approval."]
+    },
+    {
+      "id": "join", "at": [740, 952], "size": [0, 0], "shape": "junction",
+      "title": "", "body": []
+    },
+    {
+      "id": "bind", "at": [430, 971], "size": [620, 92],
+      "title": "Bind each reference to its numbered figure",
+      "body": ["Repeat for each visible character. Continue once every figure has",
+               "a matching sheet, with its identity and attachment order recorded."]
+    },
+    {
+      "id": "prompt", "at": [390, 1093], "size": [700, 116], "tone": "result",
+      "title": "Assemble the art prompt and attachments",
+      "body": ["Attach each character’s identity sheet and label its figure number. Name",
+               "the style references separately. Add the required visual details after",
+               "rewriting the action. Keep quotations out of the image prompt."]
+    }
+  ],
+  "edges": [
+    { "from": "cast", "to": "exists" },
+    { "from": "exists", "fromSide": "left", "to": "reuse", "via": [[304, 162]],
+      "tone": "reuse", "label": "YES · REUSE", "labelAt": [327, 152] },
+    { "from": "exists", "fromSide": "right", "to": "research", "via": [[1034, 162], [1034, 230], [910, 230]],
+      "tone": "create", "label": "NO · CREATE", "labelAt": [1050, 168] },
+    { "from": "reuse", "to": "join", "via": [[304, 952]], "tone": "reuse", "arrow": false },
+    { "from": "research", "to": "evidence", "tone": "create" },
+    { "from": "evidence", "fromSide": "right", "to": "alternate", "via": [[1610, 419.5]],
+      "tone": "hold", "label": "NO", "labelAt": [1154, 409] },
+    { "from": "evidence", "to": "brief", "tone": "create", "label": "YES", "labelAt": [924, 483] },
+    { "from": "brief", "to": "generate", "tone": "create" },
+    { "from": "generate", "to": "review", "tone": "create" },
+    { "from": "review", "fromSide": "right", "to": "revise", "toSide": "left", "via": [[1172, 768], [1172, 779.5]],
+      "tone": "hold", "label": "FAIL", "labelAt": [1152, 756] },
+    { "from": "revise", "fromSide": "top", "to": "generate", "toSide": "right", "via": [[1286.5, 653.5]],
+      "tone": "hold", "label": "RETRY", "labelAt": [1210, 643] },
+    { "from": "revise", "fromSide": "bottom", "to": "alternate", "toSide": "left", "via": [[1286.5, 858], [1390, 858], [1390, 808]],
+      "tone": "hold", "label": "LIMIT REACHED", "labelAt": [1285, 880] },
+    { "from": "alternate", "fromSide": "right", "to": "cast", "toSide": "right", "via": [[1850, 808], [1850, 44.5]],
+      "tone": "create", "label": "YES · NEXT SCENE", "labelAt": [1670, 748] },
+    { "from": "alternate", "to": "hold", "tone": "hold", "label": "NO", "labelAt": [1624, 878] },
+    { "from": "review", "to": "save", "tone": "create", "label": "PASS", "labelAt": [924, 831] },
+    { "from": "save", "to": "join", "via": [[910, 952]], "tone": "create", "arrow": false },
+    { "from": "join", "to": "bind" },
+    { "from": "bind", "to": "prompt" }
+  ]
+}
+  </script>
+  <script>
+    const svgNamespace = "http://www.w3.org/2000/svg";
+    const colors = { main: "#9aaac2", reuse: "#75dfc2", create: "#a7c5ff", hold: "#ffc0a6" };
+    const graph = document.querySelector("#flowchart");
+    const data = document.querySelector("#workflow-data");
+    const editor = document.querySelector("#workflow-text");
+    const status = document.querySelector("#status");
+
+    function svg(tag, attributes = {}, content) {
+      const element = document.createElementNS(svgNamespace, tag);
+      for (const [name, value] of Object.entries(attributes)) {
+        element.setAttribute(name, value);
+      }
+      if (content !== undefined) element.textContent = content;
+      return element;
+    }
+
+    function validate(workflow) {
+      const pair = value => Array.isArray(value) && value.length === 2 && value.every(Number.isFinite);
+      const sides = ["top", "right", "bottom", "left"];
+      const tones = Object.keys(colors);
+      const shapes = ["box", "decision", "junction"];
+      if (!workflow || typeof workflow.title !== "string" || typeof workflow.description !== "string" ||
+          !pair(workflow.canvas) || workflow.canvas.some(value => value <= 0) ||
+          !Array.isArray(workflow.nodes) || !workflow.nodes.length || !Array.isArray(workflow.edges)) {
+        throw new Error("Provide a title, description, positive canvas size, nodes and edges.");
+      }
+      const nodes = new Map();
+      for (const node of workflow.nodes) {
+        if (!node || typeof node.id !== "string" || !node.id || nodes.has(node.id) ||
+            !pair(node.at) || !pair(node.size) || node.size.some(value => value < 0) ||
+            typeof node.title !== "string" || !Array.isArray(node.body) ||
+            node.body.some(line => typeof line !== "string") ||
+            !shapes.includes(node.shape ?? "box") || ![...tones, "result"].includes(node.tone ?? "main")) {
+          throw new Error("Each node needs a unique ID, a valid shape, position, size and text.");
+        }
+        nodes.set(node.id, node);
+      }
+      for (const edge of workflow.edges) {
+        if (!edge || !nodes.has(edge.from) || !nodes.has(edge.to) ||
+            !sides.includes(edge.fromSide ?? "bottom") || !sides.includes(edge.toSide ?? "top") ||
+            !tones.includes(edge.tone ?? "main") ||
+            (edge.via !== undefined && (!Array.isArray(edge.via) || !edge.via.every(pair))) ||
+            (edge.label !== undefined && (typeof edge.label !== "string" || !pair(edge.labelAt)))) {
+          throw new Error("Each edge must connect existing nodes and use valid sides, waypoints and label coordinates.");
+        }
+      }
+      return nodes;
+    }
+
+    function anchor(node, side) {
+      const [x, y] = node.at;
+      const [width, height] = node.size;
+      const anchors = {
+        top: [x + width / 2, y], bottom: [x + width / 2, y + height],
+        left: [x, y + height / 2], right: [x + width, y + height / 2]
+      };
+      return anchors[side];
+    }
+
+    function drawNode(node) {
+      const [x, y] = node.at;
+      const [width, height] = node.size;
+      const shape = node.shape ?? "box";
+      if (shape === "junction") return svg("circle", { cx: x, cy: y, r: 5, fill: colors.main });
+
+      const group = svg("g", { class: `${shape} ${node.tone ?? "main"}`, "data-node": node.id });
+      const decision = shape === "decision";
+      if (decision) {
+        const points = ["top", "right", "bottom", "left"].map(side => anchor(node, side).join(","));
+        group.append(svg("polygon", { class: "box", points: points.join(" ") }));
+      } else {
+        group.append(svg("rect", { class: "box", x, y, width, height, rx: 15 }));
+      }
+      const textX = decision ? x + width / 2 : x + 22;
+      const textY = decision ? y + height / 2 - 4 : y + 29;
+      const textAnchor = decision ? "middle" : "start";
+      group.append(svg("text", { class: "heading", x: textX, y: textY, "text-anchor": textAnchor }, node.title));
+      node.body.forEach((line, index) => {
+        group.append(svg("text", {
+          class: "body", x: textX, y: textY + (decision ? 20 : 27) + 22 * index, "text-anchor": textAnchor
+        }, line));
+      });
+      return group;
+    }
+
+    function render(workflow) {
+      const nodes = validate(workflow);
+      const defs = svg("defs");
+      for (const [tone, fill] of Object.entries(colors)) {
+        const marker = svg("marker", {
+          id: `arrow-${tone}`, viewBox: "0 0 10 10", refX: 8.5, refY: 5,
+          markerWidth: 8, markerHeight: 8, orient: "auto"
+        });
+        marker.append(svg("path", { d: "M 0 0 L 10 5 L 0 10 Z", fill }));
+        defs.append(marker);
+      }
+      const scene = document.createDocumentFragment();
+      scene.append(svg("title", { id: "diagram-title" }, workflow.title),
+                   svg("desc", { id: "diagram-description" }, workflow.description), defs);
+      for (const edge of workflow.edges) {
+        const tone = edge.tone ?? "main";
+        const points = [
+          anchor(nodes.get(edge.from), edge.fromSide ?? "bottom"),
+          ...(edge.via ?? []),
+          anchor(nodes.get(edge.to), edge.toSide ?? "top")
+        ];
+        const attributes = { class: "edge", points: points.map(point => point.join(",")).join(" "), stroke: colors[tone] };
+        if (edge.arrow !== false) attributes["marker-end"] = `url(#arrow-${tone})`;
+        scene.append(svg("polyline", attributes));
+        if (edge.label) {
+          scene.append(svg("text", {
+            class: "branch", x: edge.labelAt[0], y: edge.labelAt[1], style: `fill:${colors[tone]}`
+          }, edge.label));
+        }
+      }
+      for (const node of nodes.values()) scene.append(drawNode(node));
+      graph.setAttribute("viewBox", `0 0 ${workflow.canvas.join(" ")}`);
+      graph.replaceChildren(scene);
+      document.querySelector("#page-title").textContent = workflow.title;
+      document.querySelector("#description").textContent = workflow.description;
+      document.title = workflow.title;
+    }
+
+    function applyEdits() {
+      try {
+        const workflow = JSON.parse(editor.value);
+        render(workflow);
+        data.textContent = "\n" + JSON.stringify(workflow, null, 2).replace(/</g, "\\u003c") + "\n";
+        status.removeAttribute("data-error");
+        status.textContent = "Diagram updated.";
+        return true;
+      } catch (error) {
+        status.setAttribute("data-error", "");
+        status.textContent = error.message;
+        return false;
+      }
+    }
+
+    document.querySelector("#workflow-form").addEventListener("submit", event => {
+      event.preventDefault();
+      applyEdits();
+    });
+
+    document.querySelector("#download").addEventListener("click", () => {
+      if (!applyEdits()) return;
+      const page = document.documentElement.cloneNode(true);
+      page.querySelector("#editor").removeAttribute("open");
+      page.querySelector("#flowchart").replaceChildren();
+      page.querySelector("#status").textContent = "";
+      const url = URL.createObjectURL(new Blob(["<!doctype html>\n", page.outerHTML], { type: "text/html;charset=utf-8" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "bookworm-character-reference-flow.html";
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      status.textContent = "Updated HTML downloaded.";
+    });
+
+    editor.value = data.textContent.trim();
+    applyEdits();
+    if (!status.hasAttribute("data-error")) status.textContent = "";
+  </script>
+</body>
+</html>

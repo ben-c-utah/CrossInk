@@ -1,3 +1,18 @@
+## Bookworm sleep artwork — 2026-12-09
+
+### Changed
+
+- Plan and composite clear areas into new Bookworm sleep illustrations so EPUB text can show through while the main action and landmarks stay visible.
+- Let Bookworm check for artwork automatically after Feed when the PC is running the layered artwork worker.
+- Add a FLUX.2 adapter that renders Bookworm’s background and foreground separately for transparent sleep artwork.
+- Let Bookworm find a reviewed reference sheet by an unambiguous first name in the same book edition.
+- Let Bookworm revise a scene layout once using the reviewer's specific feedback.
+- Save Bookworm's layout review feedback locally for troubleshooting.
+- Check that layout feedback cites the proposed illustration and build revisions from the scene evidence.
+- Rewrite layouts that repeat book text and consider remaining ranked scenes when earlier layouts fail.
+- Give Bookworm's layout planner a short visual brief tied to an action in the saved passage.
+- Ground Bookworm figures on a shared floor with contact shadows.
+
 ## [v1.6.1] - 2026-10-03
 
 ### Added

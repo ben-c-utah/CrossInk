@@ -39,5 +39,11 @@
 #endif
 #endif
 
+#if (defined(FREEINK_DEVICE_X4PRO) && FREEINK_DEVICE_X4PRO) || defined(SIMULATOR_DEVICE_X4_PRO)
+#define CROSSINK_HOME_PET 1
+#else
+#define CROSSINK_HOME_PET 0
+#endif
+
 // Every button-only reader uses the full-screen menu and its bounded sample preview.
 #define CROSSINK_APP_READER_SAMPLE_PREVIEW (!CROSSINK_APP_CAP_TOUCH)

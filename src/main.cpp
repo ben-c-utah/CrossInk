@@ -979,6 +979,14 @@ bool handleX4ProHomeKeyShortcuts() {
 
   if (!wasX4ProHomeKeyTapped()) return completedPendingTap;
 
+#if CROSSINK_CODEX_READER
+  if (activityManager.handleHomeKeyTap()) {
+    x4ProHomeKeyTapPending = false;
+    mappedInputManager.clearDeferredHomeGesture();
+    return true;
+  }
+#endif
+
   if (!x4ProHomeKeyTapPending) {
     lastX4ProHomeKeyTapAt = now;
     x4ProHomeKeyTapPending = true;

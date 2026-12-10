@@ -1,0 +1,3 @@
+add_executable(BookwormFeedSelectionTest BookwormFeedSelectionTest.cpp)
+target_link_libraries(BookwormFeedSelectionTest PRIVATE crosspoint_test_common)
+add_test(NAME BookwormFeedSelectionTest COMMAND BookwormFeedSelectionTest)

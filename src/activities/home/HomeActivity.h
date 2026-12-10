@@ -101,6 +101,12 @@ class HomeActivity final : public Activity {
   void onMinimalBrowseOpen();
   void onContinueReading();
   void onLibraryOpen();
+#if CROSSINK_HOME_PET
+  void onBookwormOpen();
+#endif
+#if CROSSINK_CODEX_READER
+  void onCodexOpen();
+#endif
   void onSettingsOpen();
   void onFileTransferOpen();
   void onOpdsBrowserOpen();

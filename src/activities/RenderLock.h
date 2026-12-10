@@ -7,7 +7,8 @@ class RenderLock {
   bool isLocked = false;
 
  public:
-  enum class Mode { Blocking, Try };
+  // UnlessOwned borrows this task's outer lock without releasing it.
+  enum class Mode { Blocking, Try, UnlessOwned };
   explicit RenderLock(Mode mode = Mode::Blocking);
   explicit RenderLock(Activity&, Mode mode = Mode::Blocking);  // Compatibility overload used by activity call sites.
   RenderLock(const RenderLock&) = delete;
