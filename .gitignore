@@ -51,3 +51,9 @@ dist-publish/
 /sdkconfig.*
 
 lib/ScalableFont/*.generated.h
+
+# Personal Bookworm source art and generated firmware art are local only.
+/artifacts/reading-pet/
+/companion/reading_pet/bookworm-puppet/
+/src/activities/home/BookwormPortrait.h
+/src/activities/home/BookwormSprites.h

@@ -27,8 +27,11 @@
 #include "components/UITheme.h"
 #include "fontIds.h"
 
-#if CROSSINK_CODEX_READER
+#if CROSSINK_CODEX_READER && !defined(SIMULATOR) && __has_include("BookwormPortrait.h")
+#define CROSSINK_HAS_LOCAL_BOOKWORM_PORTRAIT 1
 #include "BookwormPortrait.h"
+#else
+#define CROSSINK_HAS_LOCAL_BOOKWORM_PORTRAIT 0
 #endif
 
 namespace {
@@ -47,7 +50,7 @@ using MealState = BookwormFeedStore::State;
 
 uint16_t readUint16(const uint8_t* data) { return uint16_t(data[0]) | (uint16_t(data[1]) << 8); }
 
-#if CROSSINK_CODEX_READER
+#if CROSSINK_HAS_LOCAL_BOOKWORM_PORTRAIT
 bool drawPortrait(GfxRenderer& renderer, int footerHeight) {
   int top, right, bottom, left;
   renderer.getOrientedViewableTRBL(&top, &right, &bottom, &left);
@@ -361,7 +364,7 @@ void BookwormActivity::render(RenderLock&&) {
     frameCount = 0;
     renderer.clearScreen();
     bool portraitDrawn = false;
-#if CROSSINK_CODEX_READER && !defined(SIMULATOR)
+#if CROSSINK_HAS_LOCAL_BOOKWORM_PORTRAIT
     portraitDrawn = drawPortrait(renderer, footerRows * MenuHeight);
 #endif
     if (!portraitDrawn) {
